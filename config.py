@@ -15,13 +15,19 @@ REQUEST_DELAY_SECONDS = 1.0
 USER_AGENT = "AESLWebsiteAssistant/1.0 (local website indexer)"
 
 # Local model used for both website and PDF answers.
-# Install it once with:  ollama pull qwen2.5:7b
-OLLAMA_MODEL = "qwen2.5:7b"
+# Install it once with:  ollama pull qwen2.5:3b
+OLLAMA_MODEL = "qwen2.5:3b"
 OLLAMA_TIMEOUT_SECONDS = 240
 
 # Ollama silently truncates prompts longer than num_ctx, so keep this
-# comfortably above MAX_CONTEXT_CHARS (10,000 chars is roughly 3k tokens).
-OLLAMA_NUM_CTX = 8192
+# above MAX_CONTEXT_CHARS; the configured context is sized for this CPU host.
+OLLAMA_NUM_CTX = 4096
+
+# Limit unusually long generations; concise answers are faster on CPU.
+OLLAMA_NUM_PREDICT = 384
+
+# Four logical CPU threads on the current staging host (adjust after benchmarking).
+OLLAMA_NUM_THREADS = 4
 
 # Keep the model loaded between questions so replies start quickly.
 OLLAMA_KEEP_ALIVE = "30m"
@@ -81,5 +87,5 @@ SEARCH_SYNONYMS = {
 SEARCH_RESULTS = 5
 CHUNK_SIZE = 1400
 CHUNK_OVERLAP = 200
-MAX_CONTEXT_CHARS = 10000
+MAX_CONTEXT_CHARS = 8000
 MAX_QUESTION_LENGTH = 2000

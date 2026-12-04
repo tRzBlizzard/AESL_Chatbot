@@ -7,10 +7,11 @@ using a local Ollama model. Nothing leaves your machine.
 
 1. Install [Ollama](https://ollama.com) and download the model:
 
-       ollama pull qwen2.5:7b
+       ollama pull qwen2.5:3b
 
-   (Needs roughly 8 GB of free RAM. On a weaker machine, set
-   `OLLAMA_MODEL = "qwen2.5:3b"` in `config.py`.)
+   This project is configured for `qwen2.5:3b`, a more practical starting
+   point for the 12 GB CPU-only staging server. A larger model may improve
+   answer quality but will usually be slower and use more memory on CPU.
 
 2. Install the Python packages:
 
@@ -31,6 +32,12 @@ using a local Ollama model. Nothing leaves your machine.
 The PDF index is rebuilt automatically at startup whenever the files in
 `documents/` change. Scanned PDFs are OCR'd only if Tesseract is installed;
 otherwise a warning is printed for each page without text.
+
+The web page shows the PDF filenames currently in `documents/`. This is a
+folder listing, not a guarantee that every PDF was successfully extracted or
+indexed. On the CPU-only staging server, the app uses a 4096-token context,
+a 384-token generation cap, four CPU threads, and a 30-minute Ollama keep-alive.
+Ollama timing and full request timing are logged in the server console.
 
 ## Testing pieces on their own
 

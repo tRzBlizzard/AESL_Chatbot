@@ -9,22 +9,17 @@ from hybrid_qa import answer_hybrid_question
 
 app = Flask(__name__)
 
-# Project folders
 BASE_DIR = Path(__file__).resolve().parent
 DOCUMENTS_DIR = BASE_DIR / "documents"
 
 
 def get_pdf_documents():
-    """Return PDF filenames currently present in the documents folder."""
+    """Return the PDF filenames currently present in documents/."""
     if not DOCUMENTS_DIR.is_dir():
         return []
-
     return sorted(
-        (
-            path.name
-            for path in DOCUMENTS_DIR.iterdir()
-            if path.is_file() and path.suffix.lower() == ".pdf"
-        ),
+        (path.name for path in DOCUMENTS_DIR.iterdir()
+         if path.is_file() and path.suffix.lower() == ".pdf"),
         key=str.casefold,
     )
 
@@ -72,10 +67,9 @@ def chat():
 
 
 if __name__ == "__main__":
-    # Keep the current host setting for local-only access.
-    # For office-LAN access, use host="0.0.0.0" and configure firewall/authentication.
+    # Local laptop only. Add authentication/HTTPS before office-network deployment.
     from waitress import serve
 
     print("AESL assistant running at http://127.0.0.1:5000")
     serve(app, host="127.0.0.1", port=5000, threads=4)
-    # serve(app, host="0.0.0.0", port=5000, threads=4)
+    # serve(app, host="0.0.0.0", port=5000)

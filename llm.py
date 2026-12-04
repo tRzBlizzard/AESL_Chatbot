@@ -1,4 +1,5 @@
 import re
+import time
 import ollama
 
 from config import (
@@ -6,6 +7,8 @@ from config import (
     OLLAMA_KEEP_ALIVE,
     OLLAMA_MODEL,
     OLLAMA_NUM_CTX,
+    OLLAMA_NUM_PREDICT,
+    OLLAMA_NUM_THREADS,
     OLLAMA_TIMEOUT_SECONDS,
     SEARCH_RESULTS,
 )
@@ -19,14 +22,36 @@ def chat_with_model(messages, temperature=0.0):
     Single place that talks to Ollama, shared by the website and PDF
     answer code. Raises if Ollama is unreachable or the model is missing.
     """
+    started = time.perf_counter()
     response = _client.chat(
         model=OLLAMA_MODEL,
         messages=messages,
         options={
             "temperature": temperature,
             "num_ctx": OLLAMA_NUM_CTX,
+            "num_predict": OLLAMA_NUM_PREDICT,
+            "num_thread": OLLAMA_NUM_THREADS,
         },
         keep_alive=OLLAMA_KEEP_ALIVE,
+    )
+    elapsed = time.perf_counter() - started
+
+    # Ollama reports nanosecond durations and token counts. Log these so we
+    # can tell prompt-processing time from actual generation time in production.
+    prompt_tokens = getattr(response, "prompt_eval_count", 0) or 0
+    output_tokens = getattr(response, "eval_count", 0) or 0
+    prompt_ns = getattr(response, "prompt_eval_duration", 0) or 0
+    output_ns = getattr(response, "eval_duration", 0) or 0
+    tokens_per_second = (
+        output_tokens / (output_ns / 1_000_000_000)
+        if output_ns > 0 else 0
+    )
+    print(
+        f"[ollama] model={OLLAMA_MODEL} elapsed={elapsed:.2f}s "
+        f"prompt_tokens={prompt_tokens} output_tokens={output_tokens} "
+        f"prompt_eval={prompt_ns / 1e9:.2f}s "
+        f"generation={output_ns / 1e9:.2f}s "
+        f"output_tps={tokens_per_second:.2f}"
     )
     return (response.message.content or "").strip()
 

@@ -1,4 +1,5 @@
 import re
+import time
 
 from config import OLLAMA_MODEL, PDF_ROUTE_SIMILARITY
 from document_qa import answer_pdf_question
@@ -225,7 +226,8 @@ def pdf_looks_relevant(question):
     )
 
 
-def answer_hybrid_question(question, history=None):
+def _answer_hybrid_question(question, history=None):
+    request_started = time.perf_counter()
     question = (question or "").strip()
 
     if not question:
@@ -296,3 +298,12 @@ def answer_hybrid_question(question, history=None):
             + secondary.get("sources", [])
         ),
     }
+
+
+def answer_hybrid_question(question, history=None):
+    """Timed public entry point for the complete hybrid RAG request."""
+    started = time.perf_counter()
+    try:
+        return _answer_hybrid_question(question, history)
+    finally:
+        print(f"[pipeline] total_request={time.perf_counter() - started:.2f}s")
